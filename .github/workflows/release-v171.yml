@@ -1,0 +1,25 @@
+name: release-v171
+on:
+  push:
+    paths:
+      - trigger-v171.txt
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK and verify
+        run: |
+          curl -fL --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 120 -A 'Mozilla/5.0' -o ZhangShangQiShi-v1.7.1.apk 'https://envs.sh/gtLkvHFA.apk'
+          test "$(stat -c %s ZhangShangQiShi-v1.7.1.apk)" = '156387'
+          echo 'd70376f276362d541e992f1b388fc131ab07a7b54c10dae9f892d5acad9372d8  ZhangShangQiShi-v1.7.1.apk' | sha256sum -c -
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.7.1 --repo xdcywb123/zhangshang-qishi >/dev/null 2>&1; then
+            gh release upload v1.7.1 ZhangShangQiShi-v1.7.1.apk --repo xdcywb123/zhangshang-qishi --clobber
+          else
+            gh release create v1.7.1 ZhangShangQiShi-v1.7.1.apk --repo xdcywb123/zhangshang-qishi --title "掌上棋室 v1.7.1" --latest --notes "v1.7.1：数字彩蛋改成本地随机完整式子生成器——打开即显示一个成立的彩蛋等式，不用填空、不用选答案；点“换一个式子”就在本机随机生成新式子，不联网、不靠固定题库，并尽量避开最近重复；保留 91 / 78 / 13 彩蛋规则（式子和答案都带任一数字）；移除旧填空选项、计分和关卡界面，规则与教程同步更新。"
+          fi
