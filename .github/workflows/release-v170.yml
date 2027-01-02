@@ -11,7 +11,7 @@ jobs:
     steps:
       - name: Download APK and verify
         run: |
-          curl -fL --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 90 -A 'Mozilla/5.0' -o ZhangShangQiShi-v1.7.0.apk 'https://aka.doubaocdn.com/s/CwLNzM3DUG'
+          curl -fL --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 120 -A 'Mozilla/5.0' -o ZhangShangQiShi-v1.7.0.apk 'https://envs.sh/1iAPZi4c.apk'
           test "$(stat -c %s ZhangShangQiShi-v1.7.0.apk)" = '156387'
           echo '855d2e605b942ac3a073597f0b6e7e2ec1164adec174f954a966c2c95d9ba771  ZhangShangQiShi-v1.7.0.apk' | sha256sum -c -
       - name: Create release
