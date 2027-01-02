@@ -1,0 +1,25 @@
+name: release-v180
+on:
+  push:
+    paths:
+      - trigger-v180.txt
+permissions:
+  contents: write
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK and verify
+        run: |
+          curl -fL --retry 3 --retry-delay 3 --connect-timeout 15 --max-time 120 -A 'Mozilla/5.0' -o ZhangShangQiShi-v1.8.0.apk 'https://envs.sh/NemBSd7q.apk'
+          test "$(stat -c %s ZhangShangQiShi-v1.8.0.apk)" = '172771'
+          echo 'fd3f167f9a6196f399ec5a3ae9aeb87f640b4f2d44da09f0eac4ba6104f03ceb  ZhangShangQiShi-v1.8.0.apk' | sha256sum -c -
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view v1.8.0 --repo xdcywb123/zhangshang-qishi >/dev/null 2>&1; then
+            gh release upload v1.8.0 ZhangShangQiShi-v1.8.0.apk --repo xdcywb123/zhangshang-qishi --clobber
+          else
+            gh release create v1.8.0 ZhangShangQiShi-v1.8.0.apk --repo xdcywb123/zhangshang-qishi --title "掌上棋室 v1.8.0" --latest --notes "v1.8.0：新增自动更新功能。设置里新增“自动更新”开关（默认开）和“检查更新”按钮：有网络时在启动应用或网络恢复后自动检查 GitHub 最新 Release，发现新版本自动后台下载并显示进度，下载完成后校验包名、版本号、签名及 GitHub 摘要，再弹窗确认安装；关闭“自动更新”后不会自动检查或拉取，正在进行的自动下载会取消并清理临时文件；首次安装更新会引导允许“安装未知应用”。"
+          fi
