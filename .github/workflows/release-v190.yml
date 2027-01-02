@@ -1,0 +1,25 @@
+name: Release v1.9.0
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'trigger-v190.txt'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download APK from mirror
+        run: |
+          curl -fL --retry 3 --max-time 180 -o ZhangShangQiShi-v1.9.0.apk 'https://envs.sh/SBgqEDEF.apk'
+          echo 'b4d5ddc6ee16bac82b74b3f25d01b7eb6d01bad3da6638db6f20c38d25556249  ZhangShangQiShi-v1.9.0.apk' | sha256sum -c -
+          test "$(stat -c%s ZhangShangQiShi-v1.9.0.apk)" = '189155'
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.9.0 ./ZhangShangQiShi-v1.9.0.apk --repo xdcywb123/zhangshang-qishi --title '掌上棋室 v1.9.0' --notes 'v1.9.0：新增数独、俄罗斯方块、24 点、元素周期表、番茄钟 · 秒表五款离线小游戏 / 学习工具并补齐教程；五子棋可自定义连子数（3–8 子，支持 3 子棋、4 子棋等），AI 与胜负判断同步适配；修复切换小游戏时旧游戏未暂停的问题，并优化小游戏重复渲染与内存占用。'
